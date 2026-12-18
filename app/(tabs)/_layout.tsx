@@ -1,33 +1,73 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs } from "expo-router";
+import { Text } from "react-native";
+import { COLORS } from "@/constants/theme";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.textMuted,
+      }}
+    >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: "Home",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>
+              🏠
+            </Text>
+          ),
         }}
       />
+
       <Tabs.Screen
-        name="explore"
+        name="salah"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: "Salah",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>
+              🕌
+            </Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="qada"
+        options={{
+          title: "Qada",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>
+              🔄
+            </Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: "History",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>
+              📅
+            </Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Settings",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>
+              ⚙️
+            </Text>
+          ),
         }}
       />
     </Tabs>

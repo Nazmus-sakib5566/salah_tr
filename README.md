@@ -1,50 +1,78 @@
-# Welcome to your Expo app 👋
+# Salah Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app to track the five daily Fard prayers and the Qada (make-up)
+prayers you still owe. Built with Expo (SDK 54) and Expo Router.
 
-## Get started
+All data stays on the device (AsyncStorage). There is no account and no
+server.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Daily Salah**: mark each of Fajr, Dhuhr, Asr, Maghrib and Isha as
+  YES (completed) or NO (missed). A NO creates a Daily Qada.
+- **Automatic Qada**: from the Fard Start Date up to yesterday, every prayer
+  not marked YES becomes Missed and is added to Qada. Days the app was
+  never opened count too. Today's unanswered prayers stay Pending.
+- **Qada**: enter the Qada you owed before using the app (Previous Qada),
+  and mark Daily or Previous Qada as performed.
+- **History**: review past days and correct a YES / NO. Qada follows the
+  change.
+- **Statistics**: total days, total Fard, completed / missed / pending, and
+  Qada per prayer.
+- **Settings**: change the Fard Start Date, or reset all Salah and Qada data.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open the app in a development build, the Android emulator, the iOS
+simulator or Expo Go.
 
-## Learn more
+## Checks
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx tsc --noEmit   # typecheck
+npx expo lint      # lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project layout
 
-## Join the community
+```
+app/                  Screens (Expo Router: every file is a route)
+  _layout.tsx         Root stack, safe area, status bar
+  index.tsx           Start: goes to Setup or Home
+  setup.tsx           Pick the Fard Start Date
+  statistics.tsx      Statistics
+  (tabs)/             Home, Salah, Qada, History, Settings (profile.tsx)
+constants/theme.ts    Color palette used by every screen
+utils/
+  prayerCalculation.ts  Prayer names, local date keys, day counts
+  qada.ts               All Salah / Qada storage logic
+  legacyAccount.ts      Removes login data left by older versions
+```
 
-Join our community of developers creating universal apps.
+## How data is stored
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Key | Value |
+| --- | --- |
+| `fard_start_date` | `YYYY-MM-DD`, first day that is tracked |
+| `setup_completed` | `"true"` once the start date is set |
+| `salah_YYYY-MM-DD` | `{ Fajr, Dhuhr, Asr, Maghrib, Isha }`, each `pending` / `completed` / `missed` |
+| `qada_records` | Daily Qada list: `{ id, date, prayer, performed, source }` |
+| `initial_qada_counts` | Previous Qada per prayer: `{ outstanding, performed }` |
+| `qada_conversion_state` | Day and start date of the last full past-day check |
+
+Dates are local-time keys (`getLocalDateKey`), not UTC.
+
+Every change to `salah_*` or Qada data goes through `utils/qada.ts`, which
+runs writes one at a time (`withStorageLock`) so two screens cannot
+overwrite each other. Screens should use its functions (for example
+`updatePrayerStatus`, `setFardStartDate`) instead of writing those keys
+directly.
+
+## Build
+
+Builds use EAS (`eas.json`): `npx eas-cli@latest build --profile preview`.

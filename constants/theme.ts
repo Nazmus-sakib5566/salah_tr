@@ -1,53 +1,37 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+// One palette for every screen. Change a color here, not in a screen.
+export const COLORS = {
+  // Brand
+  primary: "#17638f",
+  primaryDark: "#0f4a6c",
+  primarySoft: "#e8f1f6",
+  onPrimary: "#ffffff",
+  onPrimaryMuted: "#dceaf1",
 
-import { Platform } from 'react-native';
+  // Surfaces
+  background: "#f4f7f9",
+  card: "#ffffff",
+  white: "#ffffff",
+  border: "#e2e8f0",
+  shadow: "#000000",
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+  // Text
+  text: "#0f172a",
+  textSecondary: "#334155",
+  textMuted: "#64748b",
+  textFaint: "#94a3b8",
 
-export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
-};
+  // Status: completed / missed / Qada / pending
+  success: "#15803d",
+  successSoft: "#ecfdf5",
+  successBorder: "#bbf7d0",
+  danger: "#dc2626",
+  dangerSoft: "#fef2f2",
+  dangerBorder: "#fecaca",
+  warning: "#a16207",
+  warningSoft: "#fef3c7",
+  pendingSoft: "#f1f5f9",
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+  // Extra accent (Statistics)
+  purple: "#7c3aed",
+  purpleSoft: "#f3e8ff",
+} as const;

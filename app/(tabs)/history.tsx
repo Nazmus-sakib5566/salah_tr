@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
@@ -19,17 +20,17 @@ import {
 } from "../../utils/prayerCalculation";
 
 import {
+  DailyStatusRecord,
   FARD_START_DATE_KEY,
   convertPastPendingToQada,
   getQadaRecords,
+  normalizeDailyStatus,
   QadaRecord,
   updatePrayerStatus,
 } from "../../utils/qada";
 import { COLORS } from "@/constants/theme";
 
-type PrayerState = "pending" | "completed" | "missed";
-
-type PrayerStatus = Record<PrayerName, PrayerState>;
+type PrayerStatus = DailyStatusRecord;
 
 type HistoryDay = {
   date: string;
@@ -44,21 +45,6 @@ const PRAYER_LABELS: Record<PrayerName, string> = {
   Isha: "Isha",
 };
 
-const normalizeStatus = (value: unknown): PrayerState => {
-  if (value === "completed" || value === "missed") {
-    return value;
-  }
-  return "pending";
-};
-
-const normalizePrayerStatus = (parsed: any): PrayerStatus => ({
-  Fajr: normalizeStatus(parsed?.Fajr),
-  Dhuhr: normalizeStatus(parsed?.Dhuhr),
-  Asr: normalizeStatus(parsed?.Asr),
-  Maghrib: normalizeStatus(parsed?.Maghrib),
-  Isha: normalizeStatus(parsed?.Isha),
-});
-
 const getCompletedCount = (status: PrayerStatus) =>
   PRAYERS.filter((prayer) => status[prayer] === "completed").length;
 
@@ -71,12 +57,11 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
 
-  // showSpinner = false: refresh in place (after a YES / NO),
-  // so the list keeps its scroll position.
-  const loadHistory = useCallback(async (showSpinner = true) => {
+  // The spinner shows only on the first load (loading starts true).
+  // Later loads (focus, after a YES / NO) refresh in place, so the
+  // screen does not flicker and the list keeps its scroll position.
+  const loadHistory = useCallback(async () => {
     try {
-      if (showSpinner) setLoading(true);
-
       // First: past pending / missing days -> Missed + Qada.
       // Read the keys only after this, so days it created show up.
       await convertPastPendingToQada();
@@ -107,7 +92,7 @@ export default function HistoryScreen() {
         try {
           historyData.push({
             date: key.slice("salah_".length),
-            status: normalizePrayerStatus(JSON.parse(raw)),
+            status: normalizeDailyStatus(JSON.parse(raw)),
           });
         } catch (error) {
           console.log("Could not parse:", key, error);
@@ -120,7 +105,7 @@ export default function HistoryScreen() {
       setQadaRecords(records);
     } catch (error) {
       console.log("History load error:", error);
-      Alert.alert("Error", "History load korte problem hoyeche.");
+      Alert.alert("Error", "History load করতে সমস্যা হয়েছে।");
     } finally {
       setLoading(false);
     }
@@ -154,10 +139,16 @@ export default function HistoryScreen() {
       // Status + Daily Qada change in one locked step.
       await updatePrayerStatus(date, prayer, newState);
 
-      await loadHistory(false);
+      await loadHistory();
+
+      Haptics.notificationAsync(
+        newState === "completed"
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Warning
+      ).catch(() => undefined);
     } catch (error) {
       console.log("Prayer update error:", error);
-      Alert.alert("Error", "Prayer update korte problem hoyeche.");
+      Alert.alert("Error", "নামাজ update করতে সমস্যা হয়েছে।");
     } finally {
       setUpdating(null);
     }
@@ -166,7 +157,7 @@ export default function HistoryScreen() {
   const handleYes = (date: string, prayer: PrayerName) => {
     Alert.alert(
       "Mark as Completed?",
-      `${PRAYER_LABELS[prayer]} completed hoyeche?`,
+      `${PRAYER_LABELS[prayer]} আদায় করেছেন?`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -180,7 +171,7 @@ export default function HistoryScreen() {
   const handleNo = (date: string, prayer: PrayerName) => {
     Alert.alert(
       "Mark as Missed?",
-      `${PRAYER_LABELS[prayer]} missed hoyeche? Eta Qada-te add hobe.`,
+      `${PRAYER_LABELS[prayer]} কি Missed হয়েছে? এটি Qada-তে যোগ হবে।`,
       [
         { text: "Cancel", style: "cancel" },
         {

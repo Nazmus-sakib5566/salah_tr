@@ -1,6 +1,32 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+
 import { COLORS } from "@/constants/theme";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+// Filled icon for the selected tab, outline for the others.
+function tabIcon(filled: IconName, outline: IconName) {
+  function TabIcon({
+    color,
+    focused,
+    size,
+  }: {
+    color: string;
+    focused: boolean;
+    size: number;
+  }) {
+    return (
+      <Ionicons
+        name={focused ? filled : outline}
+        size={size}
+        color={color}
+      />
+    );
+  }
+
+  return TabIcon;
+}
 
 export default function TabsLayout() {
   return (
@@ -9,17 +35,21 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarStyle: {
+          backgroundColor: COLORS.card,
+          borderTopColor: COLORS.border,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "600",
+        },
       }}
     >
       <Tabs.Screen
         name="home"
         options={{
           title: "Home",
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>
-              🏠
-            </Text>
-          ),
+          tabBarIcon: tabIcon("home", "home-outline"),
         }}
       />
 
@@ -27,11 +57,7 @@ export default function TabsLayout() {
         name="salah"
         options={{
           title: "Salah",
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>
-              🕌
-            </Text>
-          ),
+          tabBarIcon: tabIcon("moon", "moon-outline"),
         }}
       />
 
@@ -39,11 +65,7 @@ export default function TabsLayout() {
         name="qada"
         options={{
           title: "Qada",
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>
-              🔄
-            </Text>
-          ),
+          tabBarIcon: tabIcon("refresh-circle", "refresh-circle-outline"),
         }}
       />
 
@@ -51,11 +73,7 @@ export default function TabsLayout() {
         name="history"
         options={{
           title: "History",
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>
-              📅
-            </Text>
-          ),
+          tabBarIcon: tabIcon("calendar", "calendar-outline"),
         }}
       />
 
@@ -63,11 +81,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>
-              ⚙️
-            </Text>
-          ),
+          tabBarIcon: tabIcon("settings", "settings-outline"),
         }}
       />
     </Tabs>

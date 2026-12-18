@@ -12,12 +12,12 @@ import { router, useFocusEffect } from "expo-router";
 
 import {
   PRAYERS,
-  PrayerName,
   getLocalDateKey,
   calculateTotalDays,
 } from "../../utils/prayerCalculation";
 
 import {
+  DailyStatusRecord,
   FARD_START_DATE_KEY,
   convertPastPendingToQada,
   getTotalOutstandingQada,
@@ -25,22 +25,10 @@ import {
 } from "../../utils/qada";
 import { COLORS } from "@/constants/theme";
 
-type PrayerState =
-  | "pending"
-  | "completed"
-  | "missed";
+type PrayerStatus = DailyStatusRecord;
 
-type PrayerStatus = {
-  [key in PrayerName]: PrayerState;
-};
-
-const DEFAULT_STATUS: PrayerStatus = {
-  Fajr: "pending",
-  Dhuhr: "pending",
-  Asr: "pending",
-  Maghrib: "pending",
-  Isha: "pending",
-};
+const DEFAULT_STATUS: PrayerStatus =
+  normalizeDailyStatus(null);
 
 export default function Home() {
   const [startDate, setStartDate] =
@@ -175,7 +163,10 @@ export default function Home() {
           </Text>
 
           <Text style={styles.dateBadgeText}>
-            {getLocalDateKey()}
+            {new Date().toLocaleDateString(
+              "en-GB",
+              { day: "numeric", month: "short" }
+            )}
           </Text>
         </View>
       </View>
@@ -188,8 +179,7 @@ export default function Home() {
             <Text
               style={styles.progressCardTitle}
             >
-              Today
-              &apos;s Progress
+              Today&apos;s Progress
             </Text>
 
             <Text style={styles.progressSub}>

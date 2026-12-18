@@ -81,20 +81,29 @@ export default function QadaScreen() {
       Isha: 0,
     });
 
-  const [fajrInput, setFajrInput] =
-    useState("");
+  // Previous Qada inputs, one text value per prayer.
+  const [inputs, setInputs] = useState<
+    Record<PrayerName, string>
+  >({
+    Fajr: "",
+    Dhuhr: "",
+    Asr: "",
+    Maghrib: "",
+    Isha: "",
+  });
 
-  const [dhuhrInput, setDhuhrInput] =
-    useState("");
+  const setInput = (
+    prayer: PrayerName,
+    text: string
+  ) => {
+    // Digits only: no "-", ".", spaces or letters.
+    const digits = text.replace(/\D/g, "");
 
-  const [asrInput, setAsrInput] =
-    useState("");
-
-  const [maghribInput, setMaghribInput] =
-    useState("");
-
-  const [ishaInput, setIshaInput] =
-    useState("");
+    setInputs(current => ({
+      ...current,
+      [prayer]: digits,
+    }));
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -139,25 +148,13 @@ export default function QadaScreen() {
         initialPerformed
       );
 
-      setFajrInput(
-        String(initialCounts.Fajr)
-      );
-
-      setDhuhrInput(
-        String(initialCounts.Dhuhr)
-      );
-
-      setAsrInput(
-        String(initialCounts.Asr)
-      );
-
-      setMaghribInput(
-        String(initialCounts.Maghrib)
-      );
-
-      setIshaInput(
-        String(initialCounts.Isha)
-      );
+      setInputs({
+        Fajr: String(initialCounts.Fajr),
+        Dhuhr: String(initialCounts.Dhuhr),
+        Asr: String(initialCounts.Asr),
+        Maghrib: String(initialCounts.Maghrib),
+        Isha: String(initialCounts.Isha),
+      });
     } catch (error) {
       console.log(
         "Qada load error:",
@@ -173,20 +170,11 @@ export default function QadaScreen() {
           PrayerName,
           number
         > = {
-          Fajr:
-            Number(fajrInput) || 0,
-
-          Dhuhr:
-            Number(dhuhrInput) || 0,
-
-          Asr:
-            Number(asrInput) || 0,
-
-          Maghrib:
-            Number(maghribInput) || 0,
-
-          Isha:
-            Number(ishaInput) || 0,
+          Fajr: Number(inputs.Fajr) || 0,
+          Dhuhr: Number(inputs.Dhuhr) || 0,
+          Asr: Number(inputs.Asr) || 0,
+          Maghrib: Number(inputs.Maghrib) || 0,
+          Isha: Number(inputs.Isha) || 0,
         };
 
         await setInitialQada(
@@ -346,28 +334,6 @@ export default function QadaScreen() {
         </Text>
 
         {PRAYERS.map(prayer => {
-          const inputValue =
-            prayer === "Fajr"
-              ? fajrInput
-              : prayer === "Dhuhr"
-              ? dhuhrInput
-              : prayer === "Asr"
-              ? asrInput
-              : prayer === "Maghrib"
-              ? maghribInput
-              : ishaInput;
-
-          const setInput =
-            prayer === "Fajr"
-              ? setFajrInput
-              : prayer === "Dhuhr"
-              ? setDhuhrInput
-              : prayer === "Asr"
-              ? setAsrInput
-              : prayer === "Maghrib"
-              ? setMaghribInput
-              : setIshaInput;
-
           return (
             <View
               key={prayer}
@@ -398,9 +364,13 @@ export default function QadaScreen() {
 
               <TextInput
                 style={styles.input}
-                value={inputValue}
-                onChangeText={setInput}
+                value={inputs[prayer]}
+                onChangeText={text =>
+                  setInput(prayer, text)
+                }
                 keyboardType="number-pad"
+                maxLength={6}
+                placeholderTextColor={COLORS.textFaint}
                 placeholder="0"
               />
             </View>

@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -215,6 +216,26 @@ export default function StatisticsScreen() {
           />
         }
       >
+        {/* Back (this screen sits outside the tabs) */}
+        <Pressable
+          onPress={() =>
+            router.canGoBack()
+              ? router.back()
+              : router.replace("/(tabs)/home")
+          }
+          style={styles.backButton}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Ionicons
+            name="chevron-back"
+            size={22}
+            color={COLORS.primary}
+          />
+          <Text style={styles.backText}>Back</Text>
+        </Pressable>
+
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -526,6 +547,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 22,
     paddingBottom: 36,
+  },
+
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    marginBottom: 14,
+    marginLeft: -6,
+  },
+
+  backText: {
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: "600",
   },
 
   header: {

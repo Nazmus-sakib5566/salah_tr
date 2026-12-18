@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -19,7 +20,10 @@ import {
 } from "../../utils/prayerCalculation";
 
 import {
+  DailyPrayerStatus,
+  DailyStatusRecord,
   convertPastPendingToQada,
+  normalizeDailyStatus,
   updatePrayerStatus,
 } from "../../utils/qada";
 import { COLORS } from "@/constants/theme";
@@ -28,47 +32,12 @@ import { COLORS } from "@/constants/theme";
 // TYPES
 // ========================================
 
-type PrayerStatus = "pending" | "completed" | "missed";
+type PrayerStatus = DailyPrayerStatus;
 
-type PrayerState = Record<PrayerName, PrayerStatus>;
+type PrayerState = DailyStatusRecord;
 
-// ========================================
-// DEFAULT STATE
-// ========================================
-
-const DEFAULT_STATUS: PrayerState = {
-  Fajr: "pending",
-  Dhuhr: "pending",
-  Asr: "pending",
-  Maghrib: "pending",
-  Isha: "pending",
-};
-
-// ========================================
-// HELPERS
-// ========================================
-
-function normalizeStatus(value: unknown): PrayerStatus {
-  if (
-    value === "completed" ||
-    value === "missed" ||
-    value === "pending"
-  ) {
-    return value;
-  }
-
-  return "pending";
-}
-
-function normalizePrayerState(raw: any): PrayerState {
-  return {
-    Fajr: normalizeStatus(raw?.Fajr),
-    Dhuhr: normalizeStatus(raw?.Dhuhr),
-    Asr: normalizeStatus(raw?.Asr),
-    Maghrib: normalizeStatus(raw?.Maghrib),
-    Isha: normalizeStatus(raw?.Isha),
-  };
-}
+const DEFAULT_STATUS: PrayerState =
+  normalizeDailyStatus(null);
 
 // ========================================
 // SCREEN
@@ -88,10 +57,11 @@ export default function SalahScreen() {
   // LOAD TODAY
   // ========================================
 
+  // The spinner shows only on the first load
+  // (loading starts true); later focuses refresh
+  // in place so the screen does not flicker.
   const loadToday = useCallback(async () => {
     try {
-      setLoading(true);
-
       // ------------------------------------
       // ALWAYS GET FRESH DATE
       // ------------------------------------
@@ -124,7 +94,7 @@ export default function SalahScreen() {
       try {
         const parsed = JSON.parse(saved);
 
-        setStatus(normalizePrayerState(parsed));
+        setStatus(normalizeDailyStatus(parsed));
       } catch (error) {
         console.log(
           "Today status parse error:",
@@ -138,7 +108,7 @@ export default function SalahScreen() {
 
       Alert.alert(
         "Error",
-        "Salah data load korte problem hoyeche."
+        "Salah data load করতে সমস্যা হয়েছে।"
       );
     } finally {
       setLoading(false);
@@ -185,6 +155,14 @@ export default function SalahScreen() {
         );
 
       setStatus(updatedStatus);
+
+      // Small tap feedback: success for YES,
+      // warning for NO (it adds a Qada).
+      Haptics.notificationAsync(
+        newStatus === "completed"
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Warning
+      ).catch(() => undefined);
     } catch (error) {
       console.log(
         "Prayer status update error:",
@@ -193,7 +171,7 @@ export default function SalahScreen() {
 
       Alert.alert(
         "Error",
-        "Prayer status update korte problem hoyeche."
+        "নামাজের status update করতে সমস্যা হয়েছে।"
       );
     } finally {
       setUpdatingPrayer(null);

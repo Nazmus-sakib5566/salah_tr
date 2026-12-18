@@ -212,13 +212,6 @@ export async function getQadaRecords(): Promise<QadaRecord[]> {
   return getRawQadaRecords();
 }
 
-export function createQada(
-  date: string,
-  prayer: PrayerName
-): Promise<QadaRecord> {
-  return withStorageLock(() => createQadaUnlocked(date, prayer));
-}
-
 async function createQadaUnlocked(
   date: string,
   prayer: PrayerName
@@ -245,13 +238,6 @@ async function createQadaUnlocked(
   await saveQadaRecords([...records, newRecord]);
 
   return newRecord;
-}
-
-export function cancelDailyQada(
-  date: string,
-  prayer: PrayerName
-): Promise<void> {
-  return withStorageLock(() => cancelDailyQadaUnlocked(date, prayer));
 }
 
 async function cancelDailyQadaUnlocked(
@@ -372,14 +358,6 @@ export async function getPerformedQada(): Promise<QadaRecord[]> {
   );
 }
 
-export async function getTotalDailyOutstandingQada(): Promise<number> {
-  return (await getOutstandingQada()).length;
-}
-
-export async function getTotalDailyPerformedQada(): Promise<number> {
-  return (await getPerformedQada()).length;
-}
-
 export async function getTotalOutstandingQada(): Promise<number> {
   const [daily, initial] = await Promise.all([
     getOutstandingQada(),
@@ -404,14 +382,6 @@ export async function getTotalPerformedQada(): Promise<number> {
   );
 }
 
-export async function getTotalDailyQada(): Promise<number> {
-  const records = await getRawQadaRecords();
-
-  return records.filter(
-    (record) => record.source !== "initial"
-  ).length;
-}
-
 export async function getQadaCountByPrayer(): Promise<
   Record<PrayerName, number>
 > {
@@ -432,28 +402,6 @@ export async function getQadaCountByPrayer(): Promise<
     result[prayer] =
       daily.filter((record) => record.prayer === prayer).length +
       initial[prayer].outstanding;
-  }
-
-  return result;
-}
-
-export async function getDailyQadaCountByPrayer(): Promise<
-  Record<PrayerName, number>
-> {
-  const daily = await getOutstandingQada();
-
-  const result: Record<PrayerName, number> = {
-    Fajr: 0,
-    Dhuhr: 0,
-    Asr: 0,
-    Maghrib: 0,
-    Isha: 0,
-  };
-
-  for (const prayer of PRAYERS) {
-    result[prayer] = daily.filter(
-      (record) => record.prayer === prayer
-    ).length;
   }
 
   return result;
@@ -497,47 +445,6 @@ export async function getPerformedInitialQadaByPrayer(): Promise<
   }
 
   return result;
-}
-
-export async function getPerformedQadaCountByPrayer(): Promise<
-  Record<PrayerName, number>
-> {
-  const [daily, initial] = await Promise.all([
-    getPerformedQada(),
-    getInitialQadaCounts(),
-  ]);
-
-  const result: Record<PrayerName, number> = {
-    Fajr: 0,
-    Dhuhr: 0,
-    Asr: 0,
-    Maghrib: 0,
-    Isha: 0,
-  };
-
-  for (const prayer of PRAYERS) {
-    result[prayer] =
-      daily.filter((record) => record.prayer === prayer).length +
-      initial[prayer].performed;
-  }
-
-  return result;
-}
-
-export async function getDailyQadaRecord(
-  date: string,
-  prayer: PrayerName
-): Promise<QadaRecord | null> {
-  const records = await getRawQadaRecords();
-
-  return (
-    records.find(
-      (record) =>
-        record.source !== "initial" &&
-        record.date === date &&
-        record.prayer === prayer
-    ) ?? null
-  );
 }
 
 const SALAH_KEY_PATTERN = /^salah_\d{4}-\d{2}-\d{2}$/;
@@ -724,16 +631,6 @@ export function setFardStartDate(date: string): Promise<void> {
 
     await convertPastPendingToQadaUnlocked();
   });
-}
-
-export function clearQadaRecords(): Promise<void> {
-  return withStorageLock(() =>
-    AsyncStorage.multiRemove([
-      QADA_RECORDS_KEY,
-      INITIAL_QADA_KEY,
-      CONVERSION_STATE_KEY,
-    ])
-  );
 }
 
 /** Remove all salah_* history and all Qada data in one locked step. */
